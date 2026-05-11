@@ -37,15 +37,15 @@ pub struct MessageHeader {
     // technically this one is an enum, we'll come back to this
     #[deku(bytes = 1)]
     pub message_type: i8,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub seq_id: i16,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub date: i16,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub ms: i32,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub segments: i16,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub segment_number: i16,
 }
 
@@ -55,75 +55,88 @@ pub struct MessageHeader {
 pub struct Message31 {
     #[deku(bytes_read = "4", map = "Message31::decode_string")]
     pub id: String,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub collect_ms: i32,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub collect_date: i16,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub azimuth_number: i16,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub azimuth_angle: f32,
     #[deku(bytes = 1)]
     pub compress_flag: u8,
     #[deku(bytes = 1)]
     spare_0: i8,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub radial_length: i16,
-    #[deku(bytes = 1)]
+    #[deku(bytes = 1, endian="big")]
     pub azimuth_resolution: u8,
-    #[deku(bytes = 1)]
+    #[deku(bytes = 1, endian="big")]
     pub radial_spacing: u8,
-    #[deku(bytes = 1)]
+    #[deku(bytes = 1, endian="big")]
     pub elevation_number: i8,
-    #[deku(bytes = 1)]
+    #[deku(bytes = 1, endian="big")]
     pub cut_sector: i8,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub elevation_angle: f32,
     #[deku(bytes = 1)]
     pub radial_blanking: u8,
     #[deku(bytes = 1)]
     pub azimuth_mode: u8,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub block_count: i16,
-    #[deku(bytes = 4)]
-    volume_data_pointer: u32,
-    #[deku(bytes = 4)]
-    elevation_data_pointer: u32,
-    #[deku(bytes = 4)]
-    radial_data_pointer: u32,
-    #[deku(bytes = 4)]
-    ref_data_pointer: u32,
-    #[deku(bytes = 4)]
-    vel_data_pointer: u32,
-    #[deku(bytes = 4)]
-    sw_data_pointer: u32,
-    #[deku(bytes = 4)]
-    zdr_data_pointer: u32,
-    #[deku(bytes = 4)]
-    phi_data_pointer: u32,
-    #[deku(bytes = 4)]
-    rho_data_pointer: u32,
-    #[deku(bytes = 4)]
-    cfp_data_pointer: u32,
+    #[deku(bytes = 4, endian="big")]
+    pub volume_data_pointer: u32,
+    #[deku(bytes = 4, endian="big")]
+    pub elevation_data_pointer: u32,
+    #[deku(bytes = 4, endian="big")]
+    pub radial_data_pointer: u32,
+    #[deku(bytes = 4, endian="big")]
+    pub ref_data_pointer: u32,
+    #[deku(bytes = 4, endian="big")]
+    pub vel_data_pointer: u32,
+    #[deku(bytes = 4, endian="big")]
+    pub sw_data_pointer: u32,
+    #[deku(bytes = 4, endian = "big")]
+    pub zdr_data_pointer: u32,
+    #[deku(bytes = 4, endian = "big")]
+    pub phi_data_pointer: u32,
+    #[deku(bytes = 4, endian = "big")]
+    pub rho_data_pointer: u32,
+    #[deku(bytes = 4, endian = "big")]
+    pub cfp_data_pointer: u32,
     #[deku(
         seek_from_start = "*volume_data_pointer",
-        cond = "volume_data_pointer != &0"
+        cond = "volume_data_pointer != &0",
+        endian = "big"
     )]
-    volume_data: Option<VolumeDataBlock>,
+    pub volume_data: Option<VolumeDataBlock>,
     #[deku(
         seek_from_start = "*elevation_data_pointer",
-        cond = "elevation_data_pointer != &0"
+        cond = "elevation_data_pointer != &0",
+        endian = "big"
     )]
-    elevation_data: Option<ElevationDataBlock>,
+    pub elevation_data: Option<ElevationDataBlock>,
     #[deku(
         seek_from_start = "*radial_data_pointer",
-        cond = "radial_data_pointer != &0"
+        cond = "radial_data_pointer != &0",
+        endian = "big"
     )]
-    radial_data: Option<RadialDataBlock>,
-    #[deku(seek_from_start = "*ref_data_pointer", cond = "ref_data_pointer != &0")]
-    ref_data: Option<GenericDataBlock>,
-    #[deku(seek_from_start = "*vel_data_pointer", cond = "vel_data_pointer != &0")]
-    vel_data: Option<GenericDataBlock>,
+    pub radial_data: Option<RadialDataBlock>,
+    #[deku(seek_from_start = "*ref_data_pointer", cond = "ref_data_pointer != &0", endian = "big")]
+    pub ref_data: Option<GenericDataBlock>,
+    #[deku(seek_from_start = "*vel_data_pointer", cond = "vel_data_pointer != &0", endian = "big")]
+    pub vel_data: Option<GenericDataBlock>,
+    #[deku(seek_from_start = "*sw_data_pointer", cond = "sw_data_pointer != &0", endian = "big")]
+    pub sw_data: Option<GenericDataBlock>,
+    #[deku(seek_from_start = "*zdr_data_pointer", cond = "zdr_data_pointer != &0", endian = "big")]
+    pub zdr_data: Option<GenericDataBlock>,
+    #[deku(seek_from_start = "*phi_data_pointer", cond = "phi_data_pointer != &0", endian = "big")]
+    pub phi_data: Option<GenericDataBlock>,
+    #[deku(seek_from_start = "*rho_data_pointer", cond = "rho_data_pointer != &0", endian = "big")]
+    pub rho_data: Option<GenericDataBlock>,
+    #[deku(seek_from_start = "*cfp_data_pointer", cond = "cfp_data_pointer != &0", endian = "big")]
+    pub cfp_data: Option<GenericDataBlock>,
 }
 
 impl Message31 {
@@ -141,31 +154,31 @@ pub struct VolumeDataBlock {
     pub block_type: String,
     #[deku(bytes_read = "3", map = "VolumeDataBlock::decode_string")]
     pub data_name: String,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub lrtup: u16,
     #[deku(bytes = 1)]
     pub version_major: u8,
     #[deku(bytes = 1)]
     pub version_minor: u8,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub latitude: f32,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub longitude: f32,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub height: i16,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub feedhorn_height: i16,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub refl_calib: f32,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub power_h: f32,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub power_v: f32,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub diff_refl_calib: f32,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub init_phase: f32,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub vcp: u16,
     #[deku(bytes_read = "2")]
     spare: Vec<u8>,
@@ -185,11 +198,11 @@ pub struct ElevationDataBlock {
     pub block_type: String,
     #[deku(bytes_read = "3", map = "ElevationDataBlock::decode_string")]
     pub data_name: String,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub lrtup: i16,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub atmos: i16,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub ref_calib: f32,
 }
 
@@ -207,15 +220,15 @@ pub struct RadialDataBlock {
     pub block_type: String,
     #[deku(bytes_read = "3", map = "RadialDataBlock::decode_string")]
     pub data_name: String,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub lrtup: u16,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub unambig_range: i16,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub noise_h: f32,
-    #[deku(bytes = 4)]
+    #[deku(bytes = 4, endian="big")]
     pub noise_v: f32,
-    #[deku(bytes = 2)]
+    #[deku(bytes = 2, endian="big")]
     pub nyquist_vel: i16,
     #[deku(bytes_read = "2")]
     spare: Vec<u8>,
@@ -255,9 +268,6 @@ pub struct GenericDataBlock {
     pub scale: f32,
     #[deku(bytes = 4, endian="big")]
     pub offset: f32,
-    // #[deku(count = "*ngates as u32 * (*word_size as u32 / 8_u32)",
-    //     map = "|data: Vec<u8>| -> Result<Vec<f32>, DekuError> {GenericDataBlock::decode_data_field(data,*word_size, *scale, *offset)}",
-    //     ctx = "word_size, scale, offset, deku::ctx::Endian::Big")]
     #[deku(
         reader="GenericDataBlock::read_field(*ngates as usize * (*word_size as usize / 8_usize), *word_size, *offset, *scale, deku::reader)"
     )]
@@ -290,10 +300,10 @@ impl GenericDataBlock {
                     // convert from Vec<u8> to Vec<u16> first, then convert the u16s to floats using the
                     // scale + offset
                     16 => Ok(vec.to_owned().chunks_exact_mut(2).map(|chunk| {
-                        if let Some(arr) = chunk.iter().cloned().collect_array::<4>() {
-                            let high = u16::from_be_bytes([chunk[0], chunk[1]]) as u32;
-                            let low = u16::from_be_bytes([chunk[2], chunk[3]]) as u32;
-                            (f32::from_bits((high << 16) | low) - offset) / scale
+                        if let Some(arr) = chunk.iter().cloned().collect_array::<2>() {
+                            let val = u16::from_be_bytes([chunk[0], chunk[1]]);
+                            //let low = u16::from_be_bytes([chunk[2], chunk[3]]) as u32;
+                            ((val as f32) - offset) / scale
                         } else {
                             f32::default()
                         }

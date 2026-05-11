@@ -1,4 +1,4 @@
-use arm_access_pattern::structures::{VolumeHeader, MessageHeader, Message31};
+use arm_access_pattern::structures::{GenericDataBlock, Message31, MessageHeader, VolumeHeader};
 use bzip2::bufread;
 use bzip2::read::BzDecoder;
 use deku::prelude::*;
@@ -23,9 +23,6 @@ fn main() -> Result<()> {
     f.read_exact(&mut crec_buf)?;
 
     let magic = String::from_utf8(crec_buf.get(4..6).unwrap().to_vec())?;
-
-    println!("{:?}", crec_buf.get(4..6));
-    println!("{:?}", magic);
 
     // seek to the start of the bzip records
     f.seek(std::io::SeekFrom::Start(28))?;
@@ -52,16 +49,58 @@ fn main() -> Result<()> {
         }
     }
 
-    let first = bufs.get(1).unwrap();
+    let mut parsed_bufs: Vec<Message31> = bufs.iter().filter_map(|buffer|{
+        let (info, mh) = MessageHeader::from_bytes((&buffer[0..28], 0)).ok()?;
+        if mh.message_type != 31 {
+            None
+        } else {
+            let ret = Message31::from_bytes((&buffer[28..], 0));
+            if let Ok((info, msg)) = ret {
+                Some(msg)
+            } else {
+                None
+            }
 
-    //println!("{:?}", first);
-    let (info,mh_test) = MessageHeader::from_bytes((&first[0..28], 0))?;
-    println!("{mh_test:?}");
-    println!("{info:?}");
+        }
+    }).collect();
 
-    let (info,m31) = Message31::from_bytes((&first[28..], 0))?;
-    println!("{mh_test:?}");
-    println!("{m31:?}");
+    // let first = bufs.get(1).unwrap();
+
+    // //println!("{:?}", first);
+    // let (info,mh_test) = MessageHeader::from_bytes((&first[0..28], 0))?;
+    // println!("{mh_test:?}");
+    // println!("{info:?}");
+
+    // let (info,m31) = Message31::from_bytes((&first[28..], 0))?;
+    // println!("{mh_test:?}");
+
+    // println!("{:?},{:?}", m31.ref_data_pointer,m31.vel_data_pointer);
+    // println!("Ref data pointer: {:?}", m31.ref_data_pointer);
+    // println!("Ref data pointer: {:?}", m31.ref_data.unwrap().data_name);
+    // println!("Vel data pointer: {:?}", m31.vel_data_pointer);
+    // println!("Vel data pointer: {:?}", m31.vel_data.unwrap().data_name);
+    // println!("Phi data pointer: {:?}", m31.phi_data_pointer);
+    // println!("phi data pointer: {:?}", m31.phi_data.unwrap().word_size);
+    // println!("SW data pointer: {:?}", m31.sw_data_pointer);
+    // println!("SW data pointer: {:?}", m31.sw_data.unwrap().data_name);
+    // println!("Rho data pointer: {:?}", m31.rho_data_pointer);
+
+    println!("Parsed bufs: {:?}",parsed_bufs.len());
+
+    parsed_bufs.iter().for_each(|message|{
+        println!("====================");
+        println!("Elevation Number: {:?}", message.elevation_number);
+        println!("Elevation Angle: {:?}", message.elevation_angle);
+        println!("Cut Sector: {:?}", message.cut_sector);
+        println!("");
+        println!("Az. Angle: {:?}", message.azimuth_angle);
+        println!("Az. Number: {:?}", message.azimuth_number);
+        println!("");
+        println!("Block ct.: {:?}", message.block_count);
+        println!("====================");
+
+    });
+
 
     Ok(())
 }
